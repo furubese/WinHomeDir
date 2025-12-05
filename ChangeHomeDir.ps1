@@ -2,39 +2,38 @@ param(
     [string]$UserName
 )
 
-# --- ˆø”‚ª–³‚©‚Á‚½‚ç‘Î˜b“ü—Í ---
+# --- å¼•æ•°ãŒç„¡ã‹ã£ãŸã‚‰å¯¾è©±å…¥åŠ› ---
 if (-not $UserName -or $UserName.Trim() -eq "") {
-    $UserName = Read-Host "‘ÎÛ‚Ìƒ†[ƒU[–¼‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢i—áF“ú–{Œê–¼j"
+    $UserName = Read-Host "å¯¾è±¡ã®ãƒ¦ãƒ¼ã‚¶ãƒ¼åã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ï¼ˆä¾‹ï¼šæ—¥æœ¬èªåï¼‰"
 }
 
 $backup_profile_path = 'C:\Backup_Profile.reg'
 $user_dir = 'C:\Users'
 
-# --- SID ‚ğæ“¾ ---
-$sid = (Get-CimInstance Win32_UserAccount -Filter "Name='$UserName'").SID
-
+# --- SID ã‚’å–å¾— ---
+$sid = Get-CimInstance Win32_UserProfile | Where-Object {$_.LocalPath -eq "$user_dir\$UserName"} | Select-Object -ExpandProperty SID
 if (-not $sid) {
-    Write-Error "ƒ†[ƒU[ [$UserName] ‚Ì SID ‚ªæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½B"
+    Write-Error "ãƒ¦ãƒ¼ã‚¶ãƒ¼ [$UserName] ã® SID ãŒå–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸã€‚"
     exit 1
 }
 
-# --- ƒvƒƒtƒ@ƒCƒ‹ƒŒƒWƒXƒgƒŠƒL[ ---
+# --- ãƒ—ãƒ­ãƒ•ã‚¡ã‚¤ãƒ«ãƒ¬ã‚¸ã‚¹ãƒˆãƒªã‚­ãƒ¼ ---
 $reg_key = "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid"
 
-# --- DIR /X ‚ğg‚Á‚Ä 8.3 –¼‚ğæ“¾ ---
+# --- DIR /X ã‚’ä½¿ã£ã¦ 8.3 åã‚’å–å¾— ---
 $dir_output = cmd /c "dir /x `"$user_dir`""
 $line = $dir_output | Select-String -Pattern $UserName
 
-# --- 8dot3 –¼‚ğ’Šo ---
+# --- 8dot3 åã‚’æŠ½å‡º ---
 $columns = $line.ToString() -split '\s+'
-$shortname = $columns[-2]  # ÅŒã‚©‚ç2”Ô–Ú‚ª’Z‚¢ 8.3 –¼
+$shortname = $columns[-2]  # æœ€å¾Œã‹ã‚‰2ç•ªç›®ãŒçŸ­ã„ 8.3 å
 
 Write-Host "Short name detected: $shortname"
 
-# --- ƒŒƒWƒXƒgƒŠ‚ÌƒoƒbƒNƒAƒbƒv ---
+# --- ãƒ¬ã‚¸ã‚¹ãƒˆãƒªã®ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ— ---
 reg export "$reg_key" "$backup_profile_path" /y
 
-# --- V‚µ‚¢ ProfileImagePath ‚ğİ’è ---
+# --- æ–°ã—ã„ ProfileImagePath ã‚’è¨­å®š ---
 $new_path = "$user_dir\$shortname"
 
 Write-Host "Setting ProfileImagePath to: $new_path"
